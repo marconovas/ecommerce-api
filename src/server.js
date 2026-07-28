@@ -6,6 +6,7 @@ import categoriesRouter from "./routes/category.routes.js";
 import userRouter from "./routes/user.routes.js";
 import authRouter from "./routes/auth.routes.js";
 import orderRouter from "./routes/order.routes.js";
+import orderItemRouter from "./routes/orderItem.routes.js";
 
 const app = express();
 
@@ -17,6 +18,7 @@ app.use("/categories", categoriesRouter);
 app.use("/users", userRouter);
 app.use("/auth", authRouter);
 app.use("/orders", orderRouter);
+app.use("/order-items", orderItemRouter);
 
 const PORT = process.env.PORT || 3000;
 
