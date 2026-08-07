@@ -17,6 +17,8 @@ router.get(
 router.post(
     "/",
     verifyToken,
+    createOrderValidation,
+    validate,
     OrderController.createOrder
 );
 

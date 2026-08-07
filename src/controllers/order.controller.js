@@ -46,19 +46,32 @@ export async function getOrderById(req, res) {
 }
 
 export async function createOrder(req, res) {
-    const orderData = {
-        ...req.body,
-        userId: req.user.id
-    };
+    const userId = req.user.id;
+    const { items } = req.body;
 
     try{
-        const data = await OrderService.create(orderData);
+        const data = await OrderService.createOrder(userId, items);
 
         return res.status(201).json({
             success: true,
-            data
+            order: data
         });
     } catch(error) {
+
+        if(error.message.includes("not found")) {
+            return res.status(404).json({
+                success: false,
+                message: error.message
+            })
+        }
+
+        if (error.message === "Not enough stock.") {
+            return res.status(400).json({
+                success: false,
+                message: error.message
+            });
+        }
+
         console.error(error);
         
         return res.status(500).json({
