@@ -1,6 +1,6 @@
 import ProductService from "../services/product.service.js";
 
-export async function getAllProducts(req, res) {
+export async function getAllProducts(req, res, next) {
     try{
         const products = await ProductService.findAll();
         
@@ -9,26 +9,21 @@ export async function getAllProducts(req, res) {
             data: products
         })
     } catch(error) {
-        console.error(error);
-
-        return res.status(500).json({
-            success: false,
-            message: "Internal Server Error."
-        })
+        next(error);
     }
 }
 
-export async function getProductById(req, res) {
+export async function getProductById(req, res, next) {
     const  id  = Number(req.params.id);
 
     try{
         const product = await ProductService.findById(id);
 
         if(!product){
-            return res.status(404).json({
-                success: false,
-                message: "Product not found."
-            });
+            const error = new Error("Product not found.");
+            error.status = 404;
+
+            throw error;
         }
 
         return res.status(200).json({
@@ -36,16 +31,11 @@ export async function getProductById(req, res) {
             data: product
         });
     } catch(error) {
-        console.error(error);
-
-        return res.status(500).json({
-            success: false,
-            message: "Internal Server Error."
-        });
+        next(error);
     }
 }
 
-export async function createProduct(req, res) {
+export async function createProduct(req, res, next) {
     const data  = req.body;
 
     try{
@@ -56,16 +46,11 @@ export async function createProduct(req, res) {
             data: product
         });
     } catch(error) {
-        console.error(error);
-
-        return res.status(500).json({
-            success: false,
-            message: "Internal Server Error."
-        });
+        next(error);
     }
 }
 
-export async function updateProduct(req, res) {
+export async function updateProduct(req, res, next) {
     const  id  = Number(req.params.id);
     const data = req.body;
 
@@ -73,10 +58,10 @@ export async function updateProduct(req, res) {
         const product = await ProductService.findById(id);
 
         if(!product){
-            return res.status(404).json({
-                success: false,
-                message: "Product not found."
-            });
+            const error = new Error("Product not found.");
+            error.status = 404;
+
+            throw error;
         }
 
         const updatedProduct = await ProductService.update(id, data);
@@ -86,26 +71,21 @@ export async function updateProduct(req, res) {
             data: updatedProduct
         });
     } catch(error) {
-        console.error(error);
-
-        return res.status(500).json({
-            success: false,
-            message: "Internal Server Error."
-        })
+        next(error);
     }
 }
 
-export async function deleteProduct(req, res) {
+export async function deleteProduct(req, res, next) {
     const id = Number(req.params.id);
 
     try{
         const product = await ProductService.findById(id);
 
         if(!product){
-            return res.status(404).json({
-                success: false,
-                message: "Product not found."
-            });
+            const error = new Error("Product not found.");
+            error.status = 404;
+
+            throw error;
         }
 
         await ProductService.remove(id);
@@ -115,11 +95,6 @@ export async function deleteProduct(req, res) {
             message: "Product removed."
         });
     } catch(error) {
-        console.error(error);
-
-        return res.status(500).json({
-            success: false,
-            message: "Internal Server Error."
-        });
+        next(error);
     }
 }

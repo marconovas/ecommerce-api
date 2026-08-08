@@ -1,6 +1,6 @@
 import OrderService from "../services/order.service.js";
 
-export async function getAllOrders(req, res) {
+export async function getAllOrders(req, res, next) {
     try{
         const data = await OrderService.findAll();
 
@@ -9,26 +9,21 @@ export async function getAllOrders(req, res) {
             data
         })
     } catch(error) {
-        console.error(error);
-        
-        return res.status(500).json({
-            success: false,
-            message: "Internal Server Error."
-        });
+        next(error);
     }
 }
 
-export async function getOrderById(req, res) {
+export async function getOrderById(req, res, next) {
     const id = Number(req.params.id);
 
     try{
         const data = await OrderService.findById(id);
 
         if(!data) {
-            return res.status(404).json({
-                success: false,
-                message: "Order not found."
-            });
+            const error = new Error("Order not found.");
+            error.status = 404;
+
+            throw error;
         }
 
         return res.status(200).json({
@@ -36,16 +31,11 @@ export async function getOrderById(req, res) {
             data
         });
     } catch(error) {
-        console.error(error);
-        
-        return res.status(500).json({
-            success: false,
-            message: "Internal Server Error."
-        });
+        next(error);
     }
 }
 
-export async function createOrder(req, res) {
+export async function createOrder(req, res, next) {
     const userId = req.user.id;
     const { items } = req.body;
 
@@ -57,31 +47,11 @@ export async function createOrder(req, res) {
             order: data
         });
     } catch(error) {
-
-        if(error.message.includes("not found")) {
-            return res.status(404).json({
-                success: false,
-                message: error.message
-            })
-        }
-
-        if (error.message === "Not enough stock.") {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
-        }
-
-        console.error(error);
-        
-        return res.status(500).json({
-            success: false,
-            message: "Internal server error."
-        });
+        next(error);
     }
 }
 
-export async function updateOrder(req, res) {
+export async function updateOrder(req, res, next) {
     const orderId = Number(req.params.id);
     const orderData = req.body;
 
@@ -89,10 +59,10 @@ export async function updateOrder(req, res) {
         const order = await OrderService.findById(orderId);
 
         if(!order) {
-            return res.status(404).json({
-                success: false,
-                message: "Order not found."
-            });
+            const error = new Error("Order not found.");
+            error.status = 404;
+
+            throw error;
         }
 
         const data = await OrderService.update(orderId, orderData);
@@ -102,26 +72,21 @@ export async function updateOrder(req, res) {
             data
         });
     } catch(error) {
-        console.error(error);
-        
-        return res.status(500).json({
-            success: false,
-            message: "Internal server error."
-        });
+        next(error);
     }
 }
 
-export async function deleteOrder(req, res) {
+export async function deleteOrder(req, res, next) {
     const orderId = Number(req.params.id);
 
     try{
         const order = await OrderService.findById(orderId);
 
         if(!order) {
-            return res.status(404).json({
-                success: false,
-                message: "Order not found."
-            });
+            const error = new Error("Order not found.");
+            error.status = 404;
+
+            throw error;
         }
 
         await OrderService.remove(orderId);
@@ -131,11 +96,6 @@ export async function deleteOrder(req, res) {
             message: "Order removed."
         });
     } catch(error) {
-        console.error(error);
-        
-        return res.status(500).json({
-            success: false,
-            message: "Internal server error."
-        });
+        next(error);
     }
 }

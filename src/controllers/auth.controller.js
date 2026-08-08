@@ -1,6 +1,6 @@
 import AuthService from "../services/auth.service.js";
 
-export async function register(req, res) {
+export async function register(req, res, next) {
     const data = req.body;
 
     try{
@@ -11,16 +11,11 @@ export async function register(req, res) {
             data: user
         })
     } catch(error) {
-        console.error(error);
-        
-        return res.status(500).json({
-            succes: false,
-            message: error.message
-        })
+        next(error);
     }
 }
 
-export async function login(req, res) {
+export async function login(req, res, next) {
     const data = req.body;
 
     try{
@@ -31,11 +26,6 @@ export async function login(req, res) {
             user
         });
     } catch(error) {
-        console.error(error);
-        
-        return res.status(401).json({
-            succes: false,
-            message: error.message
-        });
+        next(error);
     }
 }

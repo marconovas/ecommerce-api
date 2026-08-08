@@ -1,6 +1,6 @@
 import CategoryService from "../services/category.service.js";
 
-export async function getAllCategories(req, res) {
+export async function getAllCategories(req, res, next) {
     try{
         const data = await CategoryService.findAll();
 
@@ -9,26 +9,21 @@ export async function getAllCategories(req, res) {
             data
         });
     } catch(error) {
-        console.error(error);
-
-        return res.status(500).json({
-            success: false,
-            message: "Internal Server Error."
-        });
+        next(error);
     }
 }
 
-export async function getCategoryById(req, res) {
+export async function getCategoryById(req, res, next) {
     const id = Number(req.params.id);
 
     try{
         const data = await CategoryService.findById(id);
 
         if(!data) {
-            return res.status(404).json({
-                success: false,
-                message: "Category not found."
-            })
+            const error = new Error("Category not found.");
+            error.status = 404;
+
+            throw error;
         }
 
         return res.status(200).json({
@@ -36,16 +31,11 @@ export async function getCategoryById(req, res) {
             data
         });
     } catch(error) {
-        console.error(error);
-
-        return res.status(500).json({
-            success: false,
-            message: "Internal Server Error."
-        });
+        next(error);
     }
 }
 
-export async function createCategory(req, res) {
+export async function createCategory(req, res, next) {
     const data = req.body;
 
     try{
@@ -56,16 +46,11 @@ export async function createCategory(req, res) {
             data: newCategory
         })
     } catch(error) {
-        console.error(error);
-
-        return res.status(500).json({
-            success: false,
-            message: "Internal Server Error."
-        });
+        next(error);
     }
 }
 
-export async function updateCategory(req, res) {
+export async function updateCategory(req, res, next) {
     const id = Number(req.params.id);
     const data = req.body;
 
@@ -73,10 +58,10 @@ export async function updateCategory(req, res) {
         const category = await CategoryService.findById(id);
 
         if(!category){
-            return res.status(404).json({
-                success: false,
-                message: "Category not Found."
-            });
+            const error = new Error("Category not found.");
+            error.status = 404;
+
+            throw error;
         }
 
         const updatedCategory = await CategoryService.update(id, data);
@@ -86,26 +71,21 @@ export async function updateCategory(req, res) {
             data: updatedCategory
         });
     } catch(error) {
-        console.error(error);
-        
-        return res.status(500).json({
-            success: false,
-            message: "Internal Server Error."
-        })
+        next(error);
     }
 }
 
-export async function deleteCategory(req, res) {
+export async function deleteCategory(req, res, next) {
     const id = Number(req.params.id);
 
     try{
         const category = await CategoryService.findById(id);
 
         if(!category){            
-            return res.status(404).json({
-                success: false,
-                message: "Category not Found."
-            })
+            const error = new Error("Category not found.");
+            error.status = 404;
+
+            throw error;
         }
 
         await CategoryService.remove(id);
@@ -115,12 +95,7 @@ export async function deleteCategory(req, res) {
             message: "Category removed."
         });
     } catch(error) {
-        console.error(error);
-
-        return res.status(500).json({
-            success: false,
-            message: "Internal Server Error."
-        })        
+        next(error);       
     }
 }
 
