@@ -1,6 +1,6 @@
 import OrderItemService from "../services/orderItem.service.js";
 
-export async function getAllOrderItems(req, res) {
+export async function getAllOrderItems(req, res, next) {
     try{
         const data = await OrderItemService.findAll();
 
@@ -9,26 +9,21 @@ export async function getAllOrderItems(req, res) {
             data
         });
     } catch (error) {
-        console.error(error);
-        
-        return res.status(500).json({
-            success: false,
-            message: "Internal server error."
-        });
+        next(error);
     }
 }
 
-export async function getOrderItemById(req, res) {
+export async function getOrderItemById(req, res, next) {
     const id = Number(req.params.id);
 
     try{
         const data = await OrderItemService.findById(id);
 
         if(!data) {
-            return res.status(404).json({
-                success: false,
-                message: "Order item not found."
-            });
+            const error = new Error("Order item not found.");
+            error.status = 404;
+
+            throw error;
         }
 
         return res.status(200).json({
@@ -36,16 +31,11 @@ export async function getOrderItemById(req, res) {
             data
         });
     } catch(error) {
-        console.error(error);
-        
-        return res.status(500).json({
-            success: false,
-            message: "Internal server error."
-        });
+        next(error);
     }
 }
 
-export async function createOrderItem(req, res) {
+export async function createOrderItem(req, res, next) {
     const orderItemData = req.body;
 
     try{
@@ -56,16 +46,11 @@ export async function createOrderItem(req, res) {
             data
         });
     } catch(error) {
-        console.error(error);
-        
-        return res.status(500).json({
-            success: false,
-            message: "Internal server error."
-        });
+        next(error);
     }
 }
 
-export async function updateOrderItem(req, res) {
+export async function updateOrderItem(req, res, next) {
     const orderItemId = Number(req.params.id);
     const orderItemData = req.body;
 
@@ -73,10 +58,10 @@ export async function updateOrderItem(req, res) {
         const orderItem = await OrderItemService.findById(orderItemId);
 
         if(!orderItem) {
-            return res.status(404).json({
-                success: false,
-                message: "Order item not found."
-            });
+            const error = new Error("Order item not found.");
+            error.status = 404;
+
+            throw error;
         }
 
         const data = await OrderItemService.update(orderItemId, orderItemData);
@@ -86,26 +71,21 @@ export async function updateOrderItem(req, res) {
             data
         });
     } catch(error) {
-        console.error(error);
-        
-        return res.status(500).json({
-            success: false,
-            message: "Internal server error."
-        });
+        next(error);
     }
 }
 
-export async function deleteOrderItem(req, res) {
+export async function deleteOrderItem(req, res, next) {
     const orderItemId = Number(req.params.id);
 
     try{
         const orderItem = await OrderItemService.findById(orderItemId);
 
         if(!orderItem) {
-            return res.status(404).json({
-                success: false,
-                message: "Order item not found."
-            });
+            const error = new Error("Order item not found.");
+            error.status = 404;
+
+            throw error;
         }
 
         await OrderItemService.remove(orderItemId);
@@ -115,11 +95,6 @@ export async function deleteOrderItem(req, res) {
             message: "Order item removed."
         });
     } catch(error) {
-        console.error(error);
-        
-        return res.status(500).json({
-            success: false,
-            message: "Internal server error."
-        })
+        next(error);
     }
 }

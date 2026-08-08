@@ -1,6 +1,6 @@
 import UserService from "../services/user.service.js";
 
-export async function getAllUsers(req, res) {
+export async function getAllUsers(req, res, next) {
     try{
         const data = await UserService.findAll();
 
@@ -9,26 +9,21 @@ export async function getAllUsers(req, res) {
             data
         });
     } catch(error) {
-        console.error(error);
-
-        return res.status(500).json({
-            success: false,
-            message: "Internal Server Error."
-        });
+        next(error);
     }
 }
 
-export async function getUserById(req, res) {
+export async function getUserById(req, res, next) {
     const id = Number(req.params.id);
 
     try{
         const data = await UserService.findById(id);
 
         if(!data){
-            return res.status(404).json({
-                success: false,
-                message: "User not Found."
-            });
+            const error = new Error("User not found.");
+            error.status = 404;
+
+            throw error;
         }
 
         return res.status(200).json({
@@ -36,16 +31,11 @@ export async function getUserById(req, res) {
             data
         });
     } catch(error) {
-        console.error(error);
-        
-        return res.status(500).json({
-            success: false,
-            message: "Internal Server Error."
-        })
+        next(error);
     }
 }
 
-export async function createUser(req, res) {
+export async function createUser(req, res, next) {
     const data = req.body;
 
     try{
@@ -56,16 +46,11 @@ export async function createUser(req, res) {
             data: newUser
         });
     } catch(error) {
-        console.error(error);
-        
-        return res.status(500).json({
-            success: false,
-            message: "Internal Server Error."
-        });
+        next(error);
     }
 }
 
-export async function updateUser(req, res) {
+export async function updateUser(req, res, next) {
     const id = Number(req.params.id);
     const data = req.body;
 
@@ -73,10 +58,10 @@ export async function updateUser(req, res) {
         const user = await UserService.findById(id);
 
         if(!user){
-            return res.status(404).json({
-                success: false,
-                message: "User not Found."
-            });
+            const error = new Error("User not found.");
+            error.status = 404;
+
+            throw error;
         }
 
         const updatedUser = await UserService.update(id, data);
@@ -86,26 +71,21 @@ export async function updateUser(req, res) {
             data: updatedUser
         });
     } catch(error) {
-        console.error(error);
-        
-        return res.status(500).json({
-            success: false,
-            message: "Internal Server Error."
-        });
+        next(error);
     }
 }
 
-export async function deleteUser(req, res) {
+export async function deleteUser(req, res, next) {
     const id = Number(req.params.id);
 
     try{
         const user = await UserService.findById(id);
 
         if(!user){
-            return res.status(404).json({
-                success: false,
-                message: "User not Found."
-            });
+            const error = new Error("User not found.");
+            error.status = 404;
+
+            throw error;
         }
 
         await UserService.remove(id);
@@ -115,11 +95,6 @@ export async function deleteUser(req, res) {
             message: "User removed."
         });
     } catch(error) {
-        console.error(error);
-
-        return res.status(500).json({
-            success: false,
-            message: "Internal Server Error."
-        });        
+        next(error);    
     }
 }
