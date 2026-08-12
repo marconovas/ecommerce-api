@@ -35,24 +35,9 @@ export async function getUserById(req, res, next) {
     }
 }
 
-export async function createUser(req, res, next) {
-    const data = req.body;
-
-    try{
-        const newUser = await UserService.create(data);
-
-        return res.status(201).json({
-            success: true,
-            data: newUser
-        });
-    } catch(error) {
-        next(error);
-    }
-}
-
 export async function updateUser(req, res, next) {
     const id = Number(req.params.id);
-    const data = req.body;
+    const { name, email } = req.body;
 
     try{
         const user = await UserService.findById(id);
@@ -64,7 +49,7 @@ export async function updateUser(req, res, next) {
             throw error;
         }
 
-        const updatedUser = await UserService.update(id, data);
+        const updatedUser = await UserService.update(id, {name, email});
 
         return res.status(200).json({
             success: true,
