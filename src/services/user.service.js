@@ -6,7 +6,8 @@ class UserService {
             select: {
                 id: true,
                 email: true,
-                name: true
+                name: true,
+                role: true
             }
         });
     }
@@ -17,7 +18,8 @@ class UserService {
             select: {
                 id: true,
                 email: true,
-                name: true
+                name: true,
+                role: true
             }
         });
     }
@@ -29,7 +31,8 @@ class UserService {
                 id: true,
                 email: true,
                 name: true,
-                password: true
+                password: true,
+                role: true
             }
         })
     }
@@ -47,9 +50,26 @@ class UserService {
     }
 
     static async remove(id) {
-        return await prisma.user.delete({
-            where: { id }
-        });
+        try {
+            return await prisma.user.delete({
+                where: { id }
+            });
+        } catch (error) {
+            if (
+                error.message.includes("violates RESTRICT setting") ||
+                error.message.includes("Order_userId_fkey")
+            ) {
+                const newError = new Error(
+                    "Cannot delete user because they have associated orders."
+                );
+
+                newError.status = 409;
+
+                throw newError;
+            }
+
+            throw error;
+        }
     }
 }
 

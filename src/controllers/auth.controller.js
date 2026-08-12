@@ -1,10 +1,10 @@
 import AuthService from "../services/auth.service.js";
 
 export async function register(req, res, next) {
-    const data = req.body;
+    const { name, email, password } = req.body;
 
     try{
-        const user = await AuthService.register(data);
+        const user = await AuthService.register({email, name, password});
 
         return res.status(201).json({
             success: true,
@@ -22,7 +22,7 @@ export async function login(req, res, next) {
         const user = await AuthService.login(data);
 
         return res.status(200).json({
-            succes: true,
+            success: true,
             user
         });
     } catch(error) {

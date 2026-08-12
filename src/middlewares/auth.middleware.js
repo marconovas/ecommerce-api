@@ -14,7 +14,7 @@ export function verifyToken(req, res, next) {
 
     if(!auth.startsWith("Bearer ")) {
         return res.status(401).json({
-            succes: false,
+            success: false,
             message: "Invalid authorization header."
         })
     }

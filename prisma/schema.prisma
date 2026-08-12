@@ -13,6 +13,11 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum Role{
+  USER
+  ADMIN
+}
+
 enum OrderStatus{
   PENDING
   PAID
@@ -24,6 +29,7 @@ model User{
   email       String @unique
   name        String
   password    String
+  role        Role @default(USER)
 
   orders Order[]
 }
