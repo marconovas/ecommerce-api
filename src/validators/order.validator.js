@@ -17,7 +17,15 @@ export const createOrderValidation = [
     
     body("items.*.quantity")
         .isInt({ min: 1 })
-        .withMessage("Quantity must be at least 1.")
+        .withMessage("Quantity must be at least 1."),
+
+    body("items").custom(items => {
+        const ids = items.map(item => item.productId);
+        const uniqueIds = new Set(ids);
+
+        return items.length === uniqueIds.size;
+
+    }).withMessage("Duplicate products are not allowed.")
 ]
 
 export const updateOrderValidation = [
