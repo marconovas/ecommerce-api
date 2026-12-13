@@ -5,10 +5,14 @@ import { validate } from "../middlewares/validation.middleware.js";
 import { verifyToken } from "../middlewares/auth.middleware.js";
 const router = Router();
 
-router.get("/", OrderController.getAllOrders);
+router.get("/", 
+    verifyToken,
+    OrderController.getAllOrders
+);
 
 router.get(
     "/:id", 
+    verifyToken,
     orderIdValidation,
     validate,
     OrderController.getOrderById

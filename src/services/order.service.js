@@ -85,8 +85,9 @@ class OrderService {
 
     }
 
-    static async findAll() {
+    static async findAll(user) {
         return await prisma.order.findMany({
+            where: user.role === "ADMIN" ? {} : { userId: user.id},
             include: {
                 user: true,
                 orderItems: {

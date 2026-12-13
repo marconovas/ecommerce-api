@@ -2,7 +2,7 @@ import OrderService from "../services/order.service.js";
 
 export async function getAllOrders(req, res, next) {
     try{
-        const data = await OrderService.findAll();
+        const data = await OrderService.findAll(req.user);
 
         return res.status(200).json({
             success: true,
@@ -22,6 +22,13 @@ export async function getOrderById(req, res, next) {
         if(!data) {
             const error = new Error("Order not found.");
             error.status = 404;
+            
+            throw error;
+        }
+        
+        if(req.user.role !== "ADMIN" && data.userId !== req.user.id) {
+            const error = new Error("Order property mismatch.");
+            error.status = 403;
 
             throw error;
         }
