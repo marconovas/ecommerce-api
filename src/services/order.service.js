@@ -71,7 +71,14 @@ class OrderService {
                     id: order.id
                 },
                 include: {
-                    user: true,
+                    user: {
+                        select: {
+                            id: true,
+                            email: true,
+                            name: true,
+                            role: true
+                        }
+                    },
                     orderItems: {
                         include: {
                             product: true
@@ -170,7 +177,14 @@ class OrderService {
             return tx.order.findUnique({
                 where: { id },
                 include: {
-                    user: true,
+                    user: {
+                        select: {
+                            id: true,
+                            email: true,
+                            name: true,
+                            role: true
+                        }
+                    },
                     orderItems: true
                 }
             })
