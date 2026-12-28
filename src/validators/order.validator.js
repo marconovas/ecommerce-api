@@ -57,8 +57,13 @@ export const createOrderValidation = [
 export const updateOrderValidation = [
     ...orderIdValidation,
 
+    body().custom(data => 
+        Object.keys(data).every(key => key === "status") && Object.keys(data).length > 0
+    ),
+
     body("status")
-        .optional()
+        .exists({ checkNull: true })
+        .bail()
         .isIn(["PENDING", "PAID", "CANCELLED"])
         .withMessage("Invalid order status.")
 ];

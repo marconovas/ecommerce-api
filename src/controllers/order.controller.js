@@ -60,7 +60,6 @@ export async function createOrder(req, res, next) {
 
 export async function updateOrder(req, res, next) {
     const orderId = Number(req.params.id);
-    const orderData = req.body;
 
     try{
         const order = await OrderService.findById(orderId);
@@ -72,7 +71,16 @@ export async function updateOrder(req, res, next) {
             throw error;
         }
 
-        const data = await OrderService.update(orderId, orderData);
+        if(req.user.id !== order.userId && req.user.role !== "ADMIN"){
+            const error = new Error("Order property mismatch.");
+            error.status = 403;
+
+            throw error;
+        }
+
+        const data = await OrderService.update(orderId, {
+            status: req.body.status
+        });
 
         return res.status(200).json({
             success: true,

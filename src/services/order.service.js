@@ -114,14 +114,67 @@ class OrderService {
     }
 
     static async update(id, data) {
-        return await prisma.order.update({
-            where: { id },
-            data,
-            include: {
-                user: true,
-                orderItems: true
+        return prisma.$transaction(async (tx) => {
+            const order = await tx.order.findUnique({
+                where: { id },
+                include: {
+                    orderItems: true
+                }
+            });
+
+            if(!order) {
+                throw new Error("Order not found.");
             }
-        });
+
+            if(
+                order.status === "PAID" && data.status === "CANCELLED" || 
+                order.status === "CANCELLED" && data.status !== "CANCELLED"                
+            ) {
+                throw new Error(`Status change forbidden.`);
+            }
+
+            if(order.status === "PENDING" && data.status === "CANCELLED") {
+                const result = await tx.order.updateMany({
+                    where: {
+                        id,
+                        status: "PENDING"
+                    },
+                    data: {
+                        status: "CANCELLED"
+                    }
+                })
+
+                if(result.count !== 1) {
+                    throw new Error("Order status changed concurrently.");
+                }
+
+                for(const item of order.orderItems) {
+                    await tx.product.update({
+                        where: {
+                            id: item.productId
+                        },
+                        data: {
+                            stock: {
+                                increment: item.quantity
+                            }
+                        }
+                    })
+                }
+            } else {
+                await tx.order.update({
+                    where: { id },
+                    data
+                })
+            }
+
+            return tx.order.findUnique({
+                where: { id },
+                include: {
+                    user: true,
+                    orderItems: true
+                }
+            })
+        })    
     }
 
     static async remove(id) {
